@@ -1276,6 +1276,22 @@ html[data-theme=dark] .lb-alert{background:#3b1414;border-color:#7f1d1d;color:#f
  .lb-two{grid-template-columns:1fr}.lb-sums{grid-template-columns:1fr 1fr}.lb-grid4{grid-template-columns:1fr 1fr}.lb-stages{grid-template-columns:1fr 1fr}
 }
 @media(max-width:640px){.lb-grid2,.lb-grid3{grid-template-columns:1fr}.dlg-bg{padding:2vh 8px}}
+/* salah */
+.sl-hero{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.sl-hero small{display:block;font:600 11px 'Inter';text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}.sl-next{display:block;font:700 28px 'Inter';margin:4px 0 2px}.sl-next em{font:600 24px 'IBM Plex Mono',monospace;font-style:normal;color:var(--pri)}.sl-hero>div>span{font:13px 'Inter';color:var(--mut)}
+.sl-sun{display:flex;gap:18px;flex-wrap:wrap;font:13px 'Inter';color:var(--mut)}.sl-sun b{color:var(--fg);margin-left:4px}
+.sl-list{padding:0!important;overflow:hidden}.sl-row{display:grid;grid-template-columns:1.2fr .9fr 1.6fr;gap:10px 16px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--bd)}.sl-row:last-child{border:0}
+.sl-row.cur{background:var(--pri-soft)}.sl-row.done{border-left:4px solid #16a34a}.sl-row.missed{border-left:4px solid #dc2626}
+.sl-name b{display:block;font:600 15px 'Inter'}.sl-name small,.sl-time small{display:block;font:12px 'Inter';color:var(--mut)}.sl-ar{font:400 15px 'Inter';color:var(--mut);margin-left:6px}.sl-time b{display:block;font:600 16px 'IBM Plex Mono',monospace}
+.sl-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sl-sn{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.sl-b{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:8px;padding:7px 13px;font:500 13px 'Inter';cursor:pointer}.sl-b:disabled{opacity:.4}
+.sl-b.good{background:#16a34a;border-color:#16a34a;color:#fff}.sl-b.bad{background:#dc2626;border-color:#dc2626;color:#fff}
+.sl-chip{border:1px solid var(--bd);background:var(--card);color:var(--mut);border-radius:999px;padding:4px 11px;font:500 12px 'Inter';cursor:pointer}.sl-chip.on{background:var(--pri);border-color:var(--pri);color:var(--pri-fg)}.sl-chip.opt{border-style:dashed}
+.sl-qaza{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}.sl-q{border:1px solid var(--bd);border-radius:10px;padding:10px 12px}.sl-q b{display:block;font:600 13px 'Inter';margin-bottom:8px}
+.sl-qc{display:flex;gap:6px;align-items:center}.sl-qc input{width:100%;min-width:0;text-align:center;padding:6px;font:600 15px 'IBM Plex Mono',monospace}
+.sl-hist{display:flex;flex-direction:column;gap:2px;margin-bottom:12px;max-width:460px}.sl-hr{display:grid;grid-template-columns:130px repeat(6,1fr);gap:6px;align-items:center;padding:4px 6px;border-radius:8px;cursor:pointer}.sl-hr:hover{background:var(--sub)}.sl-hr.hd{cursor:default}.sl-hr.hd b{text-align:center;font:600 11px 'Inter';color:var(--mut)}.sl-hr span{font:12px 'Inter';color:var(--mut)}
+.sl-dot{width:16px;height:16px;border-radius:50%;background:var(--mbg);justify-self:center;display:block}.sl-dot.ok{background:#4ade80}.sl-dot.jm{background:#16a34a;box-shadow:0 0 0 2px rgba(22,163,74,.3)}.sl-dot.no{background:#f87171}
+@media(max-width:700px){.sl-row{grid-template-columns:1fr 1fr}.sl-act{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -1715,6 +1731,7 @@ function PersonalToday({ st, setPers, go }) {
       <div className="ws-kpi"><b>{due.length}</b><span>Due today or overdue</span></div>
       <div className="ws-kpi"><b>{st.personal.tasks.filter(t => t.status !== "done").length}</b><span>Open personal tasks</span></div>
       <div className="ws-kpi"><b>{streakOf(j)}</b><span>Day journal streak</span></div></div>
+    <SalahBanner st={st} go={go} />
     <ReadingBanner st={st} go={go} />
     <div className="ws-sec" style={{ marginTop: 0 }}>Needs attention</div>
     <div className="ws-card">{due.length ? due.map(t => <div className="ws-row" key={t.id} style={{ cursor: "default" }}><div className="chk" onClick={() => done(t.id)} /><span>{t.title}</span><span className={`d ${t.dueDate < td ? "late" : ""}`}>{t.dueDate < td ? "Overdue" : "Today"}</span></div>) : <em style={{ color: "#98a2b3", fontSize: 13 }}>Nothing due. Enjoy the calm.</em>}</div>
@@ -1787,13 +1804,13 @@ Object.assign(ICONS, {
 });
 const FOCUS_DEF = { focus: 25, short: 5, long: 15, every: 4, auto: false, sound: true };
 const DEF_CATS = () => [["Food", "🍔"], ["Travel", "🚌"], ["Bills", "💡"], ["Shopping", "🛍️"], ["Health", "💊"], ["Education", "📚"], ["Entertainment", "🎬"], ["Other", "📦"]].map(([name, icon], i) => ({ id: "c" + i, name, icon, limit: 0 }));
-const PERS_DEF = () => ({ tasks: [], journal: [], notes: [], budget: { currency: "Rs", accounts: [], cats: DEF_CATS(), txns: [] }, reading: { books: [], log: [], goal: { pages: 10, on: true, at: "21:00" } } });
+const PERS_DEF = () => ({ tasks: [], journal: [], notes: [], salah: SALAH_DEF(), budget: { currency: "Rs", accounts: [], cats: DEF_CATS(), txns: [] }, reading: { books: [], log: [], goal: { pages: 10, on: true, at: "21:00" } } });
 function wsNormalize(d) {
   if (!d) d = wsSeed();
   const base = wsSeed(true); if (d.pairs && d.models) d = { lab: d };
   const p = d.personal || {}, pd = PERS_DEF(), rd = p.reading || {}, f = d.focus || {};
   return { lab: d.lab || base.lab, work: { ...base.work, notes: [], tlHidden: [], ...(d.work || {}) },
-    personal: { ...pd, ...p, budget: { ...pd.budget, ...(p.budget || {}) }, reading: { ...pd.reading, ...rd, goal: { ...pd.reading.goal, ...(rd.goal || {}) } } },
+    personal: { ...pd, ...p, budget: { ...pd.budget, ...(p.budget || {}) }, reading: { ...pd.reading, ...rd, goal: { ...pd.reading.goal, ...(rd.goal || {}) } }, salah: salahMerge(pd.salah, p.salah) },
     settings: { name: "", hour24: false, week: 1, notifyAt: "09:00", ...(d.settings || {}) },
     focus: { sessions: [], ...f, settings: { ...FOCUS_DEF, ...(f.settings || {}) } } };
 }
@@ -2243,6 +2260,7 @@ function openDated(st) {
   st.lab.pairs.forEach(p => { if (p.targetDate && !["Completed", "Cancelled"].includes(planStatus(p))) mk("l" + p.id, "Test " + p.id, "Charge Lab", p.targetDate, "", 0, { space: "work", page: "lab", pair: p.id }); });
   const r = st.personal.reading, pr = pagesOn(r, td);
   if (r.goal.on && pr < r.goal.pages) out.push({ id: "read" + td, title: `Read ${r.goal.pages - pr} more page${r.goal.pages - pr === 1 ? "" : "s"}`, sub: "Reading goal", date: td, time: r.goal.at, at: atMs(td, r.goal.at), repeat: 30, to: { space: "personal", page: "reading" } });
+  out.push(...salahItems(st));
   return out.sort((a, b) => a.at - b.at);
 }
 async function pushNotify(title, body, tag) {
@@ -2287,7 +2305,7 @@ function SettingsPage({ st, setSt, theme, setTheme, perm, setPerm, openBackup })
 }
 
 /* ---------- Root shell ---------- */
-const WS_START = ({ journal: ["personal", "journal"], ptasks: ["personal", "ptasks"], today: ["personal", "today"], budget: ["personal", "budget"], reading: ["personal", "reading"], focus: ["work", "focus"], inbox: ["work", "project:inbox"], timeline: ["work", "timeline"], notes: ["work", "notes"], calendar: ["work", "calendar"], lab: ["work", "lab"] })[new URLSearchParams(location.search).get("go")] || ["work", "overview"];
+const WS_START = ({ journal: ["personal", "journal"], ptasks: ["personal", "ptasks"], today: ["personal", "today"], budget: ["personal", "budget"], reading: ["personal", "reading"], salah: ["personal", "salah"], focus: ["work", "focus"], inbox: ["work", "project:inbox"], timeline: ["work", "timeline"], notes: ["work", "notes"], calendar: ["work", "calendar"], lab: ["work", "lab"] })[new URLSearchParams(location.search).get("go")] || ["work", "overview"];
 function Root() {
   const [st, setSt] = useState(null), [err, setErr] = useState(""), [space, setSpace] = useState(WS_START[0]), [page, setPage] = useState(WS_START[1]);
   const [labReq, setLabReq] = useState(null), [dlg, setDlg] = useState(null), [toast, setToast] = useState(""), [bell, setBell] = useState(false), [fp, setFp] = useState(null);
@@ -2328,7 +2346,7 @@ function Root() {
       const keyOf = i => i.id + "@" + i.at + (i.repeat ? ":" + Math.floor((now - i.at) / (i.repeat * 60000)) : "");
       const fresh = items.filter(i => i.at <= now && !i.skip && !seen.ids.includes(keyOf(i)));
       if (fresh.length) {
-        const f = fresh[0]; pushNotify(fresh.length === 1 ? f.title : `${fresh.length} items need attention`, fresh.length === 1 ? `${f.sub} · ${f.repeat ? "time to read" : f.kind === "start" ? (f.time ? "starts " + hhmm(f.time) : "starts today") : f.time ? "due " + hhmm(f.time) : f.date < td ? "overdue" : "due today"}` : fresh.slice(0, 4).map(i => i.title).join(", "));
+        const f = fresh[0]; pushNotify(fresh.length === 1 ? f.title : `${fresh.length} items need attention`, fresh.length === 1 ? `${f.sub} · ${f.kind === "prayer" ? "time to pray" : f.repeat ? "time to read" : f.kind === "start" ? (f.time ? "starts " + hhmm(f.time) : "starts today") : f.time ? "due " + hhmm(f.time) : f.date < td ? "overdue" : "due today"}` : fresh.slice(0, 4).map(i => i.title).join(", "));
         seen.ids.push(...fresh.map(keyOf)); try { localStorage.setItem("wb-notified", JSON.stringify(seen)); } catch (e) {}
       }
       try { caches.open("wb-data").then(c => { c.put("due.json", new Response(JSON.stringify({ items }))); c.put("notified.json", new Response(JSON.stringify(seen))); }); } catch (e) {}
@@ -2348,7 +2366,7 @@ function Root() {
   const goFocus = label => { setFp({ label, n: Date.now() }); go("focus"); };
   const saveProject = f => { if (f.id) { const old = st.work.projects.find(x => x.id === f.id) || {}, ch = ["startDate", "startTime", "endDate", "endTime"].some(q => (old[q] || "") !== (f[q] || "")); setWork(w => ({ ...w, projects: w.projects.map(x => x.id === f.id ? { ...f, created: ch ? Date.now() : x.created } : x) })); } else { const id = uid("pr"); setWork(w => ({ ...w, projects: [...w.projects, { ...f, id, created: Date.now() }] })); setSpace("work"); setPage("project:" + id); } setDlg(null); };
   const ui = { ask: (msg, fn) => setDlg({ t: "ask", msg, fn }), projectForm: p => setDlg({ t: "project", p: p || null }) };
-  const nowMs = Date.now(), td = todayStr(), due = openDated(st).filter(i => i.date < td || i.at <= nowMs);
+  const nowMs = Date.now(), td = todayStr(), due = openDated(st).filter(i => !i.quiet && (i.date < td || i.at <= nowMs));
   const NI = ({ id, icon, dot, children }) => <button className={`ni ${page === id ? "on" : ""}`} onClick={() => go(id)}>{dot ? <span className="ws-dot" style={{ background: dot }} /> : <Icon name={icon} size={18} />}{children}</button>;
   const Switch = <div className="ws-switch"><button className={space === "work" ? "on" : ""} onClick={() => switchSpace("work")}>Work</button><button className={space === "personal" ? "on" : ""} onClick={() => switchSpace("personal")}>Personal</button></div>;
   const Bell = <button className="ws-ic" title="Reminders" onClick={() => setBell(b => !b)}><Icon name="bell" size={19} />{due.length > 0 && <i>{due.length}</i>}</button>;
@@ -2356,7 +2374,7 @@ function Root() {
     : page === "notes" ? <NotesPage key={space} scope={space} notes={space === "personal" ? st.personal.notes : st.work.notes} setNotes={fn => space === "personal" ? setPers(p => ({ ...p, notes: fn(p.notes || []) })) : setWork(w => ({ ...w, notes: fn(w.notes || []) }))} />
     : page === "focus" ? <FocusPage st={st} setFocus={setFocus} setWork={setWork} setPers={setPers} preset={fp} />
     : space === "personal"
-    ? (page === "journal" ? <Journal st={st} setPers={setPers} /> : page === "ptasks" ? <PersonalTasks st={st} setPers={setPers} /> : page === "budget" ? <BudgetPage st={st} setPers={setPers} /> : page === "reading" ? <ReadingPage st={st} setPers={setPers} goFocus={goFocus} /> : <PersonalToday st={st} setPers={setPers} go={go} />)
+    ? (page === "journal" ? <Journal st={st} setPers={setPers} /> : page === "ptasks" ? <PersonalTasks st={st} setPers={setPers} /> : page === "budget" ? <BudgetPage st={st} setPers={setPers} /> : page === "salah" ? <SalahPage st={st} setPers={setPers} /> : page === "reading" ? <ReadingPage st={st} setPers={setPers} goFocus={goFocus} /> : <PersonalToday st={st} setPers={setPers} go={go} />)
     : page === "lab" ? <LabApp data={st.lab} persist={next => setLab(() => next)} req={labReq} />
     : page === "timeline" ? <TimelinePage st={st} setWork={setWork} />
     : page === "calendar" ? <CalendarPage st={st} go={go} openPair={openPair} />
@@ -2364,7 +2382,7 @@ function Root() {
     : page.startsWith("project:") ? <ProjectPage key={page} st={st} setWork={setWork} pid={page.slice(8)} go={go} />
     : <WorkOverview st={st} go={go} openPair={openPair} />;
   const bn = space === "work" ? [["overview", "home", "Home"], ["project:inbox", "inbox", "Inbox"], ["notes", "note", "Notes"], ["lab", "gauge", "Lab"], ["calendar", "cal", "Calendar"], ["focus", "timer", "Focus"]]
-    : [["today", "home", "Today"], ["ptasks", "check", "Tasks"], ["journal", "book", "Journal"], ["notes", "note", "Notes"], ["budget", "wallet", "Money"], ["reading", "bookopen", "Reading"]];
+    : [["today", "home", "Today"], ["ptasks", "check", "Tasks"], ["salah", "moon", "Salah"], ["notes", "note", "Notes"], ["budget", "wallet", "Money"], ["reading", "bookopen", "Reading"]];
   return <UICtx.Provider value={ui}><div className={`ws ${space}`}>
     <aside className="ws-side">
       <div className="ws-brand"><div className="ws-logo"><Icon name="kanban" size={19} /></div><b>Workbench</b>{Bell}</div>
@@ -2375,7 +2393,7 @@ function Root() {
         <h6>LAB</h6><NI id="lab" icon="gauge">Charge Verification</NI>
         <h6>PLAN</h6><NI id="calendar" icon="cal">Calendar</NI><NI id="timeline" icon="gantt">Timeline</NI><NI id="people" icon="users">People</NI><NI id="focus" icon="timer">Focus timer</NI>
       </> : <><NI id="today" icon="home">Today</NI><NI id="ptasks" icon="check">My tasks</NI><NI id="journal" icon="book">Journal</NI><NI id="notes" icon="note">Notes</NI>
-        <h6>LIFE</h6><NI id="budget" icon="wallet">Budget</NI><NI id="reading" icon="bookopen">Reading</NI><NI id="focus" icon="timer">Focus timer</NI></>}</div>
+        <h6>LIFE</h6><NI id="salah" icon="moon">Salah</NI><NI id="budget" icon="wallet">Budget</NI><NI id="reading" icon="bookopen">Reading</NI><NI id="focus" icon="timer">Focus timer</NI></>}</div>
       <div className="ws-foot"><button className={`ni ${page === "settings" ? "on" : ""}`} onClick={() => go("settings")}><Icon name="gear" size={17} />Settings</button>{WS_API ? "Synced to your server" : "Saved in this browser"}</div>
     </aside>
     <div className="ws-col">
@@ -2821,6 +2839,126 @@ function LabApp({ data, persist, req }) {
       {tab === "master" && <LbMaster d={d} ops={ops} />}</>}
     {newPair && <PairDialog d={d} onClose={() => setNewPair(false)} onSave={f => { ops.addPair(f); setNewPair(false); setPairId(f.id); setFrom(tab); }} />}
     {conf && <Modal title={conf.blocked ? "Can't delete" : conf.title} sub={conf.blocked || conf.message} onClose={() => setConf(null)}><div className="dlg-act"><button className="ws-btn ghost" onClick={() => setConf(null)}>{conf.blocked ? "OK" : "Cancel"}</button>{!conf.blocked && <button className="ws-btn danger" onClick={() => { const a = conf.action; setConf(null); a(); }}>Yes, delete</button>}</div></Modal>}
+  </div>;
+}
+
+/* ===================== SALAH TRACKER (Hanafi) ===================== */
+Object.assign(ICONS, { moon: "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" });
+const SALAH = [
+  { k: "fajr", n: "Fajr", ar: "الفجر", fard: 2 }, { k: "dhuhr", n: "Dhuhr", ar: "الظهر", fard: 4 }, { k: "asr", n: "Asr", ar: "العصر", fard: 4 },
+  { k: "maghrib", n: "Maghrib", ar: "المغرب", fard: 3 }, { k: "isha", n: "Isha", ar: "العشاء", fard: 4 }];
+const QAZA_KEYS = [...SALAH, { k: "witr", n: "Witr", ar: "الوتر", fard: 3 }];
+const SAL_METHODS = { karachi: { n: "University of Islamic Sciences, Karachi (18° / 18°)", f: 18, i: 18 }, mwl: { n: "Muslim World League (18° / 17°)", f: 18, i: 17 }, isna: { n: "ISNA, North America (15° / 15°)", f: 15, i: 15 }, makkah: { n: "Umm al-Qura, Makkah (18.5° / Isha 90 min)", f: 18.5, iMin: 90 }, egypt: { n: "Egyptian General Authority (19.5° / 17.5°)", f: 19.5, i: 17.5 } };
+const SALAH_DEF = () => ({ settings: { place: "Lahore, Pakistan", lat: 31.5497, lng: 74.3436, method: "karachi", offsets: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 }, remind: true, jamaat: true, sunnah: true, witr: true }, log: {}, qaza: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, witr: 0 } });
+function salahMerge(def, cur) { const c = cur || {}, s = c.settings || {}; return { settings: { ...def.settings, ...s, offsets: { ...def.settings.offsets, ...(s.offsets || {}) } }, log: c.log || {}, qaza: { ...def.qaza, ...(c.qaza || {}) } }; }
+
+/* astronomical prayer-time calculation (same maths as the well-known PrayTimes algorithm); Asr uses the Hanafi rule: shadow = 2 x object */
+const _r = d => d * Math.PI / 180, _d = r => r * 180 / Math.PI, dsin = d => Math.sin(_r(d)), dcos = d => Math.cos(_r(d)), dtan = d => Math.tan(_r(d));
+const fixA = a => { a = a - 360 * Math.floor(a / 360); return a < 0 ? a + 360 : a; }, fixH = h => { h = h - 24 * Math.floor(h / 24); return h < 0 ? h + 24 : h; };
+function julianDay(y, m, d) { if (m <= 2) { y -= 1; m += 12; } const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4); return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5; }
+function sunPos(jd) { const D = jd - 2451545.0, g = fixA(357.529 + 0.98560028 * D), q = fixA(280.459 + 0.98564736 * D), L = fixA(q + 1.915 * dsin(g) + 0.020 * dsin(2 * g)), e = 23.439 - 0.00000036 * D, RA = _d(Math.atan2(dcos(e) * dsin(L), dcos(L))) / 15; return { decl: _d(Math.asin(dsin(e) * dsin(L))), eqt: q / 15 - fixH(RA) }; }
+function prayerTimes(date, S) {
+  const lat = Number(S.lat), lng = Number(S.lng), y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate(), tz = -new Date(y, m - 1, d, 12).getTimezoneOffset() / 60;
+  const jd = julianDay(y, m, d) - lng / 360, M = SAL_METHODS[S.method] || SAL_METHODS.karachi, mid = t => fixH(12 - sunPos(jd + t).eqt);
+  const ang = (a, t, ccw) => { const dec = sunPos(jd + t).decl, term = (-dsin(a) - dsin(dec) * dsin(lat)) / (dcos(dec) * dcos(lat)); return mid(t) + (ccw ? -1 : 1) * _d(Math.acos(term)) / 15; };
+  const asr = (f, t) => { const dec = sunPos(jd + t).decl; return ang(-_d(Math.atan(1 / (f + dtan(Math.abs(lat - dec))))), t); };
+  const adj = x => x + tz - lng / 15, T = { fajr: adj(ang(M.f, 5 / 24, true)), sunrise: adj(ang(0.833, 6 / 24, true)), dhuhr: adj(mid(12 / 24)), asr: adj(asr(2, 13 / 24)), sunset: adj(ang(0.833, 18 / 24)) };
+  T.maghrib = T.sunset; T.isha = M.iMin ? T.maghrib + M.iMin / 60 : adj(ang(M.i, 18 / 24));
+  if (Object.values(T).some(v => !Number.isFinite(v))) return null;
+  const base = new Date(y, m - 1, d, 0, 0, 0).getTime(), off = S.offsets || {}, out = {};
+  Object.keys(T).forEach(k => { out[k] = new Date(Math.round((base + T[k] * 36e5 + (Number(off[k]) || 0) * 6e4) / 6e4) * 6e4); });
+  return out;
+}
+const hm2 = dt => String(dt.getHours()).padStart(2, "0") + ":" + String(dt.getMinutes()).padStart(2, "0"), tLab = dt => dt ? hhmm(hm2(dt)) : "—";
+const inLabel = ms => { const m = Math.max(0, Math.round(ms / 6e4)), h = Math.floor(m / 60); return h ? `${h}h ${m % 60}m` : `${m}m`; };
+const sunnahDefs = (k, jum) => k === "fajr" ? [{ id: "fajr_b", l: "2 sunnah before" }]
+  : k === "dhuhr" ? [{ id: "dhuhr_b", l: "4 sunnah before" }, { id: "dhuhr_a", l: jum ? "4 + 2 sunnah after" : "2 sunnah after" }]
+  : k === "asr" ? [{ id: "asr_b", l: "4 before (optional)", opt: 1 }] : k === "maghrib" ? [{ id: "maghrib_a", l: "2 sunnah after" }]
+  : [{ id: "isha_b", l: "4 before (optional)", opt: 1 }, { id: "isha_a", l: "2 sunnah after" }];
+function salahItems(st) {
+  const S = st.personal.salah; if (!S || !S.settings.remind) return [];
+  const out = [], b = new Date();
+  for (let i = 0; i < 2; i++) { const dd = new Date(b.getFullYear(), b.getMonth(), b.getDate() + i, 12), ds = ymd(dd), t = prayerTimes(dd, S.settings); if (!t) continue; const day = S.log[ds] || {};
+    SALAH.forEach(p => { const s = day[p.k]?.s; if (s === "done" || s === "missed") return; out.push({ id: "sl" + ds + p.k, title: p.n + " time", sub: "Salah", date: ds, time: hm2(t[p.k]), at: t[p.k].getTime(), to: { space: "personal", page: "salah" }, kind: "prayer", quiet: true, skip: false }); }); }
+  return out;
+}
+const salahDone = (S, ds) => SALAH.filter(p => S.log[ds]?.[p.k]?.s === "done").length;
+function salahStreak(S) { const d = new Date(); if (salahDone(S, ymd(d)) < 5) d.setDate(d.getDate() - 1); let n = 0; while (salahDone(S, ymd(d)) === 5) { n++; d.setDate(d.getDate() - 1); } return n; }
+function nextPrayer(S, now) {
+  const t = prayerTimes(new Date(), S.settings); if (!t) return null; const hit = SALAH.find(p => t[p.k].getTime() > now);
+  if (hit) return { n: hit.n, at: t[hit.k] }; const tm = prayerTimes(new Date(Date.now() + 864e5), S.settings); return tm ? { n: "Fajr", at: tm.fajr } : null;
+}
+function SalahBanner({ st, go }) {
+  const S = st.personal.salah, td = todayStr(), nx = nextPrayer(S, Date.now()), n = salahDone(S, td);
+  return <div className="ws-card" style={{ marginBottom: 16, cursor: "pointer" }} onClick={() => go("salah")}>
+    <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", fontSize: 14, marginBottom: 8 }}><b><Icon name="moon" size={15} /> Salah today</b><span>{n} / 5 fard prayers{nx ? ` · next: ${nx.n} ${tLab(nx.at)}` : ""}</span></div>
+    <div className="ws-bar"><i style={{ width: n / 5 * 100 + "%", background: "#16a34a" }} /></div></div>;
+}
+
+function SalahSettingsDialog({ S, onSave, onClose }) {
+  const s = S.settings, [f, setF] = useState({ ...s, lat: String(s.lat), lng: String(s.lng), offsets: { ...s.offsets } }), [err, setErr] = useState({});
+  const set = (k, v) => { setF(o => ({ ...o, [k]: v })); setErr(e => ({ ...e, [k]: "" })); };
+  const locate = () => { if (!navigator.geolocation) return window.__toast("Location isn't available in this browser."); navigator.geolocation.getCurrentPosition(p => setF(o => ({ ...o, lat: p.coords.latitude.toFixed(4), lng: p.coords.longitude.toFixed(4), place: "My location" })), () => window.__toast("Couldn't get your location. Type the coordinates instead."), { timeout: 8000 }); };
+  const save = () => { const e = {}; if (!(Math.abs(Number(f.lat)) <= 90) || f.lat === "") e.lat = "Between -90 and 90"; if (!(Math.abs(Number(f.lng)) <= 180) || f.lng === "") e.lng = "Between -180 and 180"; Object.keys(f.offsets).forEach(k => { if (!(Math.abs(Number(f.offsets[k])) <= 60)) e["o" + k] = "-60 to 60"; });
+    setErr(e); if (Object.keys(e).length) return; onSave({ ...f, lat: Number(f.lat), lng: Number(f.lng), offsets: Object.fromEntries(Object.entries(f.offsets).map(([k, v]) => [k, Number(v) || 0])) }); };
+  const T = ([k, l, h]) => <button key={k} type="button" className={f[k] ? "on" : ""} onClick={() => set(k, !f[k])} title={h}>{l}</button>;
+  return <Modal title="Salah settings" sub="Prayer times are calculated on your device from your location. Asr uses the Hanafi rule." onClose={onClose} wide>
+    <div className="lb-grid3"><LF label="Place name"><input value={f.place} onChange={e => set("place", e.target.value)} /></LF><LF label="Latitude" err={err.lat}><input type="number" step="any" value={f.lat} onChange={e => set("lat", e.target.value)} /></LF><LF label="Longitude" err={err.lng}><input type="number" step="any" value={f.lng} onChange={e => set("lng", e.target.value)} /></LF></div>
+    <div className="ws-act" style={{ marginBottom: 14 }}><button className="ws-btn ghost" onClick={locate}>Use my current location</button></div>
+    <LF label="Fajr / Isha calculation" hint="Karachi (18° / 18°) is the usual choice for Pakistan. Asr is always Hanafi (shadow = 2 × object)."><select value={f.method} onChange={e => set("method", e.target.value)}>{Object.entries(SAL_METHODS).map(([k, m]) => <option key={k} value={k}>{m.n}</option>)}</select></LF>
+    <div className="lb-form-sec"><h4>Adjust to your local timetable <small>minutes, − earlier / + later</small></h4><div className="lb-grid4" style={{ gridTemplateColumns: "repeat(5,1fr)" }}>{SALAH.map(p => <LF key={p.k} label={p.n} err={err["o" + p.k]}><input type="number" value={f.offsets[p.k]} onChange={e => { setF(o => ({ ...o, offsets: { ...o.offsets, [p.k]: e.target.value } })); setErr(x => ({ ...x, ["o" + p.k]: "" })); }} /></LF>)}</div></div>
+    <LF label="Show and track"><div className="pick">{[["remind", "Notify me at prayer times"], ["jamaat", "Jama'at"], ["sunnah", "Sunnah / nafl"], ["witr", "Witr (wajib)"]].map(T)}</div></LF>
+    <div className="dlg-act"><button className="ws-btn ghost" onClick={onClose}>Cancel</button><button className="ws-btn" onClick={save}>Save settings</button></div></Modal>;
+}
+
+function SalahPage({ st, setPers }) {
+  const S = st.personal.salah, cfg = S.settings, [date, setDate] = useState(todayStr()), [dlg, setDlg] = useState(false), [now, setNow] = useState(Date.now());
+  useEffect(() => { const i = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(i); }, []);
+  const d0 = new Date(date + "T12:00:00"), key = JSON.stringify(cfg), times = useMemo(() => prayerTimes(d0, cfg), [date, key]), tmr = useMemo(() => prayerTimes(new Date(d0.getTime() + 864e5), cfg), [date, key]);
+  const isToday = date === todayStr(), day = S.log[date] || {}, jum = d0.getDay() === 5, done = salahDone(S, date), jm = SALAH.filter(p => day[p.k]?.jm && day[p.k]?.s === "done").length;
+  const upd = fn => setPers(p => ({ ...p, salah: fn(p.salah) }));
+  const setEntry = (sal, k, patch) => ({ ...sal, log: { ...sal.log, [date]: { ...(sal.log[date] || {}), [k]: { ...((sal.log[date] || {})[k] || {}), ...patch } } } });
+  const mark = (k, s) => upd(sal => { const prev = sal.log[date]?.[k]?.s || "", nx = prev === s ? "" : s, q = { ...sal.qaza };
+    if (prev === "missed" && nx !== "missed") q[k] = Math.max(0, (q[k] || 0) - 1); if (prev !== "missed" && nx === "missed") q[k] = (q[k] || 0) + 1;
+    return { ...setEntry(sal, k, nx === "done" ? { s: nx } : { s: nx, jm: false }), qaza: q }; });
+  const toggleJm = k => upd(sal => { const e = sal.log[date]?.[k] || {}; return setEntry(sal, k, { s: "done", jm: !e.jm }); });
+  const toggleSn = id => upd(sal => { const sn = { ...(sal.log[date]?.sn || {}) }; sn[id] = !sn[id]; return { ...sal, log: { ...sal.log, [date]: { ...(sal.log[date] || {}), sn } } }; });
+  const setQaza = (k, v) => upd(sal => ({ ...sal, qaza: { ...sal.qaza, [k]: Math.max(0, Math.floor(Number(v)) || 0) } }));
+  const shift = n => { const x = new Date(d0.getTime() + n * 864e5); setDate(ymd(x)); };
+  const order = times ? SALAH.map(p => ({ p, t: times[p.k] })) : [], nxt = isToday && times ? order.find(x => x.t.getTime() > now) : null;
+  const nxtT = nxt ? nxt.t : (isToday && tmr ? tmr.fajr : null), nxtN = nxt ? nxt.p.n : "Fajr";
+  const endOf = k => !times ? null : k === "fajr" ? times.sunrise : k === "dhuhr" ? times.asr : k === "asr" ? times.sunset : k === "maghrib" ? times.isha : tmr && tmr.fajr;
+  const cur = isToday && times ? (order.filter(x => x.t.getTime() <= now && (endOf(x.p.k) || 0).getTime() > now).pop() || {}).p?.k : null;
+  const totalQ = QAZA_KEYS.reduce((a, p) => a + (S.qaza[p.k] || 0), 0), streak = salahStreak(S);
+  const days = Array.from({ length: 14 }, (_, i) => { const x = new Date(); x.setDate(x.getDate() - i); return ymd(x); });
+  const m0 = ymd(new Date()).slice(0, 7), mdays = new Date().getDate(), mdone = Array.from({ length: mdays }, (_, i) => m0 + "-" + String(i + 1).padStart(2, "0")).reduce((a, ds) => a + salahDone(S, ds), 0);
+  const mk = times ? (() => { const sr = times.sunrise.getTime(), nz = times.dhuhr.getTime(), ss = times.maghrib.getTime(); return `Avoid voluntary prayer (approx.): sunrise ${tLab(times.sunrise)}–${tLab(new Date(sr + 15 * 6e4))} · zawal ${tLab(new Date(nz - 10 * 6e4))}–${tLab(times.dhuhr)} · sunset ${tLab(new Date(ss - 20 * 6e4))}–${tLab(times.maghrib)}`; })() : "";
+  const Btns = ({ k }) => { const e = day[k] || {}; return <div className="sl-act"><button className={`sl-b ${e.s === "done" ? "good" : ""}`} onClick={() => mark(k, "done")}>✓ Prayed</button><button className={`sl-b ${e.s === "missed" ? "bad" : ""}`} onClick={() => mark(k, "missed")}>✕ Missed</button>
+    {k !== "witr" && cfg.jamaat && <button className={`sl-chip ${e.jm ? "on" : ""}`} onClick={() => toggleJm(k)} title="Prayed in congregation">Jama'at</button>}</div>; };
+  return <div>
+    <div className="ws-h"><div><h2>Salah</h2><p>Hanafi · {cfg.place} · {SAL_METHODS[cfg.method]?.n.split(" (")[0]}</p></div><button className="ws-btn ghost" onClick={() => setDlg(true)}><Icon name="gear" size={15} /> Settings</button></div>
+    {!times ? <div className="ws-card"><b>Can't calculate prayer times for this location.</b><p className="lb-note">Check the latitude and longitude in Settings.</p></div> : <>
+    <div className="ws-card sl-hero"><div><small>{isToday ? "Next prayer" : "Prayer times for"}</small>{isToday && nxtT ? <><b className="sl-next">{nxtN} <em>{tLab(nxtT)}</em></b><span>in {inLabel(nxtT.getTime() - now)}</span></> : <b className="sl-next">{d0.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</b>}</div>
+      <div className="sl-sun"><span>Sunrise <b>{tLab(times.sunrise)}</b></span><span>Zawal <b>{tLab(times.dhuhr)}</b></span><span>Sunset <b>{tLab(times.sunset)}</b></span></div></div>
+    <div className="gt-ctl"><div className="ws-act" style={{ alignItems: "center" }}><button className="ws-btn ghost" onClick={() => shift(-1)}>‹</button><b style={{ minWidth: 150, textAlign: "center" }}>{isToday ? "Today" : d0.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</b><button className="ws-btn ghost" onClick={() => shift(1)} disabled={isToday}>›</button>{!isToday && <button className="ws-btn ghost" onClick={() => setDate(todayStr())}>Today</button>}</div>
+      <span className="gt-note">{done} / 5 fard prayers{cfg.jamaat ? ` · ${jm} in jama'at` : ""}{jum ? " · Jumu'ah" : ""}</span></div>
+    <div className="ws-card sl-list">{SALAH.map(p => { const e = day[p.k] || {}, t = times[p.k], defs = sunnahDefs(p.k, jum), j = jum && p.k === "dhuhr";
+      return <div key={p.k} className={`sl-row ${cur === p.k ? "cur" : ""} ${e.s || ""}`}>
+        <div className="sl-name"><b>{j ? "Jumu'ah" : p.n} <span className="sl-ar">{p.ar}</span></b><small>{j ? "2 fard (with khutbah)" : p.fard + " fard"}</small></div>
+        <div className="sl-time"><b>{tLab(t)}</b><small>until {tLab(endOf(p.k))}</small></div><Btns k={p.k} />
+        {cfg.sunnah && <div className="sl-sn">{defs.map(sd => <button key={sd.id} className={`sl-chip ${day.sn?.[sd.id] ? "on" : ""} ${sd.opt ? "opt" : ""}`} onClick={() => toggleSn(sd.id)}>{sd.l}</button>)}</div>}</div>; })}
+      {cfg.witr && <div className={`sl-row ${day.witr?.s || ""}`}><div className="sl-name"><b>Witr <span className="sl-ar">الوتر</span></b><small>wajib · 3 rak'ah</small></div><div className="sl-time"><b>After Isha</b><small>before Fajr</small></div><Btns k="witr" /></div>}</div>
+    <p className="lb-note" style={{ margin: "10px 2px 0" }}>{mk}. Times are calculated, so compare with your local mosque timetable and adjust the minutes in Settings.</p></>}
+    <div className="ws-sec">Qaza <span className="lb-cnt">{totalQ} owed</span></div>
+    <div className="ws-card"><p className="lb-note" style={{ marginTop: 0 }}>Missed prayers to make up. Marking a prayer “Missed” adds one here. Witr is wajib in the Hanafi school, so a missed Witr is made up too. Type your starting numbers directly.</p>
+      <div className="sl-qaza">{QAZA_KEYS.map(p => <div key={p.k} className="sl-q"><b>{p.n}</b><div className="sl-qc"><button className="sl-b" onClick={() => setQaza(p.k, (S.qaza[p.k] || 0) - 1)} disabled={!S.qaza[p.k]} title="I prayed one qaza">−</button><input type="number" min="0" value={S.qaza[p.k] || 0} onChange={e => setQaza(p.k, e.target.value)} /><button className="sl-b" onClick={() => setQaza(p.k, (S.qaza[p.k] || 0) + 1)} title="Add one owed prayer">+</button></div></div>)}</div>
+      <p className="lb-note" style={{ marginBottom: 0 }}>Press − each time you pray one qaza prayer.</p></div>
+    <div className="ws-sec">Last 14 days</div>
+    <div className="ws-card"><div className="ws-kpis" style={{ marginBottom: 14 }}><div className="ws-kpi"><b>{streak}</b><span>Day streak (all 5)</span></div><div className="ws-kpi"><b>{mdone}</b><span>Prayers this month</span></div><div className="ws-kpi"><b>{Math.round(mdone / (mdays * 5) * 100)}%</b><span>This month</span></div></div>
+      <div className="sl-hist"><div className="sl-hr hd"><span /> {[...SALAH, { n: "Witr" }].map(p => <b key={p.n}>{p.n[0]}</b>)}</div>{days.map(ds => <div key={ds} className="sl-hr" onClick={() => setDate(ds)}><span>{new Date(ds + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</span>
+        {[...SALAH, { k: "witr" }].map(p => { const e = S.log[ds]?.[p.k]; return <i key={p.k} className={`sl-dot ${e?.s === "done" ? (e.jm ? "jm" : "ok") : e?.s === "missed" ? "no" : ""}`} title={e?.s || "not logged"} />; })}</div>)}</div>
+      <p className="lb-note" style={{ marginBottom: 0 }}><i className="sl-dot ok" style={{ display: "inline-block" }} /> prayed · <i className="sl-dot jm" style={{ display: "inline-block" }} /> in jama'at · <i className="sl-dot no" style={{ display: "inline-block" }} /> missed. Tap a day to edit it.</p></div>
+    {dlg && <SalahSettingsDialog S={S} onClose={() => setDlg(false)} onSave={s => { upd(sal => ({ ...sal, settings: s })); setDlg(false); }} />}
   </div>;
 }
 
